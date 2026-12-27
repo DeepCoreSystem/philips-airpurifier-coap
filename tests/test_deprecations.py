@@ -4,6 +4,7 @@ import warnings
 from unittest.mock import MagicMock
 
 import pytest
+from aiocoap import GET, NON, Message
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import UnitOfTemperature
 
@@ -13,22 +14,20 @@ from custom_components.philips_airpurifier_coap.config_entry_data import ConfigE
 from custom_components.philips_airpurifier_coap.const import HEATER_TYPES, FanAttributes, PhilipsApi
 from custom_components.philips_airpurifier_coap.model import DeviceInformation
 
-MTYPE_MESSAGE = "Initializing messages with an mtype is deprecated. Instead, set transport_tuning"
 
-
-def _warn_from(module: str, message: str) -> list[warnings.WarningMessage]:
+def _build_message(module: str) -> list[str]:
+    """Build a message the way aioairctrl does and return the logged warnings."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         ignore_aioairctrl_mtype_warning()
-        warnings.warn_explicit(message, DeprecationWarning, "client.py", 77, module=module)
-    return caught
+        exec("Message(code=GET, mtype=NON)", {"__name__": module, "Message": Message, "GET": GET, "NON": NON})
+    return [str(warning.message) for warning in caught]
 
 
 def test_only_aioairctrl_mtype_warning_is_ignored() -> None:
-    """The filter must not hide other deprecations or other callers."""
-    assert not _warn_from("aioairctrl.coap.client", MTYPE_MESSAGE)
-    assert len(_warn_from("aioairctrl.coap.client", "something else")) == 1
-    assert len(_warn_from("some.other.module", MTYPE_MESSAGE)) == 1
+    """The filter hides aiocoap's real warning, but only for aioairctrl."""
+    assert _build_message("aioairctrl.coap.client") == []
+    assert len(_build_message("some.other.module")) == 1
 
 
 @pytest.mark.skipif(

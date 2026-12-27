@@ -65,7 +65,7 @@ def ignore_aioairctrl_mtype_warning() -> None:
     warnings.filterwarnings(
         "ignore",
         message="Initializing messages with an mtype is deprecated",
-        category=DeprecationWarning,
+        # no category: aiocoap's DeprecationWarning is its own class, not the builtin
         module=r"aioairctrl\.coap\.client",
     )
 
