@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import warnings
 from functools import partial
 from ipaddress import IPv6Address, ip_address
 from os import walk
@@ -54,6 +55,22 @@ PLATFORMS = [
 ]
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
+
+
+def ignore_aioairctrl_mtype_warning() -> None:
+    """Silence the aiocoap deprecation which aioairctrl triggers on every request.
+
+    Can be removed once https://github.com/kongo09/aioairctrl/issues/17 is released.
+    """
+    warnings.filterwarnings(
+        "ignore",
+        message="Initializing messages with an mtype is deprecated",
+        category=DeprecationWarning,
+        module=r"aioairctrl\.coap\.client",
+    )
+
+
+ignore_aioairctrl_mtype_warning()
 
 
 # icons code thanks to Thomas Loven:
