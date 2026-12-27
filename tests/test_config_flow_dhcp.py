@@ -79,7 +79,9 @@ async def _discover(hass: HomeAssistant, info: DhcpServiceInfo):
     return await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=info)
 
 
-async def test_known_mac_on_new_ip_updates_host_without_probing(hass: HomeAssistant) -> None:
+async def test_known_mac_on_new_ip_updates_host_without_probing(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
     """A configured device that moved to a new IP gets its host updated, no CoAP probe."""
     entry = _add_entry(hass)
 
@@ -94,6 +96,7 @@ async def test_known_mac_on_new_ip_updates_host_without_probing(hass: HomeAssist
     assert entry.data[CONF_HOST] == NEW_HOST
     create.assert_not_called()
     reload.assert_called_once_with(entry.entry_id)
+    assert "deprecated" not in caplog.text
 
 
 async def test_known_mac_on_same_ip_aborts_without_probing(hass: HomeAssistant) -> None:

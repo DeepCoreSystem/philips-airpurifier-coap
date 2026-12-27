@@ -208,11 +208,11 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         device_registry = dr.async_get(self.hass)
 
         if mac := normalize_connection_mac(discovery_info.macaddress):
-            device = device_registry.async_get_device(connections={(dr.CONNECTION_NETWORK_MAC, mac)})
-            if device is not None:
-                for entry in entries:
-                    if entry.entry_id in device.config_entries:
-                        return entry
+            connection = (dr.CONNECTION_NETWORK_MAC, mac)
+            for entry in entries:
+                devices = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+                if any(connection in device.connections for device in devices):
+                    return entry
 
         # Entries whose MAC could not be detected at setup can only be matched by host.
         # Entries that do have a MAC did not match above, so a device at their (stale)
